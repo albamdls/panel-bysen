@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* Letras de la web de BySen. La pixel (Jersey 15) se usa solo en la oficina. */
+@font-face { font-family: "Inter Tight"; src: url(../marca/inter-tight.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(../marca/instrument-serif-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+
+/* Colores de la web; bordes rectos y sombra dura del estilo de juego. */
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#f5f3ef, #09090b);
+  --panel: light-dark(rgb(255 255 255 / .86), rgb(20 20 25 / .80));
+  --panel-opaco: light-dark(#ffffff, #141419);
+  --tinta: light-dark(#09090b, #f5f3ef);
+  --mudo: light-dark(#4f4f59, #b3b3be);
+  --acento: light-dark(#2b44c8, #8ea0ff);
+  --azul: #5170ff;
+  --azul-boton: #3a57e8;
+  --azul-texto: light-dark(#2b44c8, #8ea0ff);
+  --coral: #fd5943;
+  --coral-texto: light-dark(#a3200f, #ff8e7d);
+  --contorno: light-dark(#09090b, #34343e);
+  --relieve: light-dark(#ffffff, rgb(255 255 255 / .10));
+  --relleno: light-dark(#f1efea, rgb(255 255 255 / .06));
+  --relleno-alto: light-dark(#e7e4de, rgb(255 255 255 / .12));
+  --linea: light-dark(rgb(9 9 11 / .16), rgb(255 255 255 / .12));
+  --borde-control: light-dark(#6f6f7a, rgb(255 255 255 / .36));
+  --resplandor: light-dark(.16, .30);
+}
+:root[data-theme="light"] { color-scheme: light; --resplandor: .16; }
+:root[data-theme="dark"] { color-scheme: dark; --resplandor: .30; }
+
+@theme inline {
+  --color-tinta: var(--tinta);
+  --color-mudo: var(--mudo);
+  --color-acento: var(--acento);
+  --color-contorno: var(--contorno);
+  --color-azul: var(--azul);
+  --color-azul-texto: var(--azul-texto);
+  --color-coral: var(--coral);
+  --color-coral-texto: var(--coral-texto);
+  --color-linea: var(--linea);
+  --font-sans: "Inter Tight", system-ui, sans-serif;
+  --font-titulo: "Inter Tight", system-ui, sans-serif;
+  --font-pixel: "Jersey 15", "Inter Tight", monospace;
+  --font-acento: "Instrument Serif", Georgia, serif;
+  --text-lg: 1rem;
+}
+
+@layer base {
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--resplandor); background: radial-gradient(42vmax 42vmax at 92% 12%, #5170ff, transparent 70%), radial-gradient(38vmax 38vmax at 8% 82%, #fd5943, transparent 70%), radial-gradient(40vmax 30vmax at 55% 105%, #3b2fd0, transparent 70%); }
+  body { background: var(--fondo); color: var(--tinta); font: 14px/1.45 var(--font-sans); overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-titulo); font-weight: 600; letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
+  h1 em, h2 em { font-family: var(--font-acento); font-weight: 400; letter-spacing: 0; font-size: 1.15em; color: var(--acento); }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+}
+
+@layer components {
+  .panel-base, .panel-tarjeta, .panel-flotante { background: var(--panel); border: 3px solid var(--contorno); box-shadow: inset 2px 2px 0 var(--relieve), 4px 4px 0 rgb(0 0 0 / .28); }
+  .panel-flotante { background: var(--panel-opaco); box-shadow: inset 2px 2px 0 var(--relieve), 8px 8px 0 rgb(0 0 0 / .35); }
+  .relleno { background: var(--relleno); border: 2px solid var(--linea); }
+
+  /* El botón se ve compacto; la zona pulsable llega a 44 px. */
+  .boton { position: relative; display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 6px; padding: 4px 12px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; background: var(--relleno); border: 2px solid var(--contorno); box-shadow: inset 1px 1px 0 var(--relieve), 2px 2px 0 rgb(0 0 0 / .3); color: var(--tinta); }
+  .boton::after { content: ""; position: absolute; inset: -6px -2px; }
+  .boton:hover:not(:disabled) { background: var(--relleno-alto); }
+  .boton:disabled { opacity: .55; box-shadow: none; }
+  .boton-primario { background: light-dark(#09090b, #f5f3ef); border-color: #000; color: light-dark(#f5f3ef, #09090b); box-shadow: 2px 2px 0 rgb(0 0 0 / .4); }
+  .boton-primario:hover:not(:disabled) { background: light-dark(#26262c, #ffffff); }
+  .boton-suave { border-color: transparent; background: transparent; box-shadow: none; color: var(--mudo); }
+
+  .campo { width: 100%; min-height: 36px; border: 2px solid var(--borde-control); background: var(--relleno); padding: 7px 10px; color: var(--tinta); font-size: 14px; }
+  textarea.campo { resize: vertical; line-height: 1.5; }
+  .rotulo { display: grid; gap: 4px; font-size: 14px; font-weight: 500; color: var(--mudo); }
+  .rotulo-agente { border: 1px solid #44444f; background: #09090b; padding: 0 5px; font-family: var(--font-pixel); font-size: 17px; line-height: 17px; white-space: nowrap; color: #fff; }
+}
+
+.parpadea { animation: parpadeo 1s steps(2, end) infinite; }
+@keyframes parpadeo { 50% { outline: 2px solid var(--coral); outline-offset: 1px; } }
+
+/* Logo según el tema */
+.logo-claro { display: none; }
+:root[data-theme="light"] .logo-claro { display: block; }
+:root[data-theme="light"] .logo-oscuro { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .logo-claro { display: block; }
+  :root:not([data-theme="dark"]) .logo-oscuro { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Nombres alternos en la cola, para que no se pisen */
+.group[data-bajo="1"] .rotulo-agente { margin-top: 19px; }

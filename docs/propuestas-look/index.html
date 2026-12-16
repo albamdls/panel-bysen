@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>BySen: tres propuestas de look</title>
+<style>
+@font-face{font-family:"Inter Tight";src:url(../../panel/src/marca/inter-tight.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777;font-family:"Inter Tight",system-ui,sans-serif}
+.marco{width:1440px;height:900px;position:relative;overflow:hidden;margin:0 auto 40px}
+svg text{font-family:inherit}
+.abs{position:absolute}
+</style></head><body>
+<div class="marco" id="a"></div>
+<div class="marco" id="b"></div>
+<div class="marco" id="c"></div>
+<script>
+const $ = (id, html) => document.getElementById(id).innerHTML = html
+const LOGO = '../../panel/src/marca/logo-claro.webp', LOGO_B = '../../panel/src/marca/logo.webp'
+const MENU = ['Oficina','Hoy','Resumen','Agentes','Publicaciones','Clientes','Métricas','Avisos']
+// nombre, piel, pelo, ropa, peinado, estado
+const P = [
+ ['Redactora','#f2c4a0','#2b1d22','#5170ff','largo','work'],
+ ['Imagen','#dca078','#7a3b1f','#8b7cf6','media','work'],
+ ['Ideas','#8a5a3c','#1d1418','#ffb020','rizos','need'],
+ ['Revisora','#f2c4a0','#b9b6c9','#2fae8f','mono','idle'],
+ ['Buscador','#b9794f','#2b1d22','#3aa0d8','gorra','work'],
+ ['Propuestas','#f6d0b0','#b4532a','#f0719b','media','idle'],
+ ['Directora','#dca078','#1d1418','#2d2a55','mono','idle'],
+ ['Jefe comercial','#f2c4a0','#4a2c1d','#e8804a','corto','need'],
+]
+
+/* ---------- A · Estudio isométrico ---------- */
+;(() => {
+  const OX = 790, OY = 190, iso = (x, y, z = 0) => [OX + (x - y) * 52, OY + (x + y) * 30 - z]
+  const poly = (pts, f, extra = '') => `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${f}" ${extra}/>`
+  const caja = (x, y, w, d, z, h, top, izq, der) =>
+    poly([iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x, y + d, z + h)], izq) +
+    poly([iso(x + w, y, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x + w, y, z + h)], der) +
+    poly([iso(x, y, z + h), iso(x + w, y, z + h), iso(x + w, y + d, z + h), iso(x, y + d, z + h)], top)
+  const persona = ([n, piel, pelo, ropa, peinado, st], x, y) => {
+    const [px, py] = iso(x, y)
+    const atras = peinado === 'largo' ? `<path d="M-25-78q-6 46 4 52h42q10-6 4-52z" fill="${pelo}"/>` : peinado === 'media' ? `<path d="M-26-76q-4 34 8 36h36q12-2 8-36z" fill="${pelo}"/>` : peinado === 'mono' ? `<circle cy="-108" r="11" fill="${pelo}"/>` : ''
+    const delante = peinado === 'rizos' ? [[-19,-82,11],[-10,-95,12],[5,-98,13],[18,-90,11],[23,-78,8]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${pelo}"/>`).join('') : peinado === 'gorra' ? `<path d="M-24-80q2-24 24-24t24 24z" fill="#1f2a5c"/><rect x="-2" y="-84" width="34" height="7" rx="3.5" fill="#1f2a5c"/>` : `<path d="M-25-72q-4-32 25-32t25 32q-10-4-14-16q-14 12-36 16z" fill="${pelo}"/>`
+    return `<g transform="translate(${px} ${py})"><ellipse cy="2" rx="28" ry="11" fill="#000" opacity=".14"/>
+      ${atras}<rect x="-13" y="-16" width="10" height="17" rx="5" fill="#3a3550"/><rect x="3" y="-16" width="10" height="17" rx="5" fill="#3a3550"/>
+      <path d="M-20-12q-2-36 20-36t20 36q-20 8-40 0z" fill="${ropa}"/><path d="M2-48q20 2 18 36q-8 3-14 3z" fill="#000" opacity=".13"/>
+      <circle cy="-72" r="25" fill="${piel}"/><path d="M8-95a25 25 0 0 1 2 46a32 32 0 0 0-2-46z" fill="#000" opacity=".07"/>
+      ${delante}
+      <circle cx="-9" cy="-69" r="3.6" fill="#241a20"/><circle cx="10" cy="-69" r="3.6" fill="#241a20"/><circle cx="-7.8" cy="-70.3" r="1.3" fill="#fff"/><circle cx="11.2" cy="-70.3" r="1.3" fill="#fff"/>
+      <circle cx="-15" cy="-61" r="4.5" fill="#ff6b6b" opacity=".35"/><circle cx="16" cy="-61" r="4.5" fill="#ff6b6b" opacity=".35"/><path d="M-4-60q4.5 4.5 9 0" fill="none" stroke="#241a20" stroke-width="2.2" stroke-linecap="round"/>
+      ${st === 'need' ? `<g transform="translate(0 -134)"><path d="M-17-16h34a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9h-11l-6 9-6-9h-11a9 9 0 0 1-9-9v-12a9 9 0 0 1 9-9z" fill="#fd5943"/><text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">!</text></g>` : ''}
+      </g>`.replace(/$/, '') + rotulo(`<g transform="translate(${px} ${py + 16})"><rect x="${-n.length*4.3-10}" width="${n.length*8.6+20}" height="24" rx="12" fill="#fff"/><text y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#3b2f2a">${n}</text></g>`)
+  }
+  let rotulos = ''
+  const rotulo = r => (rotulos += r, '')
+  const mesa = (x, y, on) => caja(x + .05, y + .05, .12, .12, 0, 34, '#a8794e', '#8a5f3b', '#9a6c44') + caja(x + 1.33, y + .55, .12, .12, 0, 34, '#a8794e', '#8a5f3b', '#9a6c44') +
+    caja(x, y, 1.5, .72, 34, 8, '#e8bd8b', '#b98a5c', '#cfa072') + caja(x + 1.08, y + .08, .4, .08, 42, 30, '#55506b', on ? '#8ee0ff' : '#35314a', '#2b2840')
+  let s = `<svg width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f6ead9"/>`
+  s += poly([iso(0, 0, 150), iso(10, 0, 150), iso(10, 0), iso(0, 0)], '#f3c9a8') + poly([iso(0, 0, 150), iso(0, 10, 150), iso(0, 10), iso(0, 0)], '#e9b794')
+  for (const [a, b] of [[1.2, 2.6], [3.8, 5.2], [6.6, 8]]) s += poly([iso(a, 0, 115), iso(b, 0, 115), iso(b, 0, 55), iso(a, 0, 55)], '#bfe6ff', 'stroke="#fff" stroke-width="6"') + poly([iso(0, a, 115), iso(0, b, 115), iso(0, b, 55), iso(0, a, 55)], '#a9d8f5', 'stroke="#fff" stroke-width="6"')
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) s += poly([iso(i, j), iso(i + 1, j), iso(i + 1, j + 1), iso(i, j + 1)], (i + j) % 2 ? '#e7c79f' : '#edd0ab')
+  s += caja(0, 10, 10, .15, -22, 22, '#d9b48a', '#b9906a', '#a87f5c') + caja(10, 0, .15, 10.15, -22, 22, '#d9b48a', '#b9906a', '#a87f5c')
+  s += poly([iso(6.2, 6), iso(9.6, 6), iso(9.6, 9.4), iso(6.2, 9.4)], '#8fb8ff', 'opacity=".6"')
+  // mesas y gente, de atrás hacia delante
+  s += persona(P[0], 1.4, 1.25) + mesa(1, 1.5, true) + persona(P[1], 4.6, 1.25) + mesa(4.2, 1.5, true)
+  s += persona(P[3], 1.4, 4.15) + mesa(1, 4.4, false) + persona(P[4], 7.7, 1.45) + mesa(7.3, 1.7, true)
+  s += caja(8.9, 4, .9, 1.5, 0, 26, '#ff8a70', '#d9634c', '#ea745c') + persona(P[5], 8.3, 4.7)
+  s += persona(P[2], 5.2, 6.2) + persona(P[7], 6.4, 5) + caja(6.8, 7, 1.9, .9, 0, 40, '#c48f63', '#9a6c44', '#ae7d52') + persona(P[6], 2, 8)
+  for (const [x, y] of [[.3, 7.4], [9.2, .3], [.3, 9.2]]) { const [px, py] = iso(x, y); s += `<g transform="translate(${px} ${py})"><path d="M-16-26h32l-6 28h-20z" fill="#d9704f"/><circle cy="-52" r="22" fill="#3fa46a"/><circle cx="-16" cy="-38" r="15" fill="#4fb879"/><circle cx="15" cy="-40" r="16" fill="#2f8f5a"/></g>` }
+  s += rotulos + '</svg>'
+  s += `<div class="abs" style="left:24px;top:24px;background:#fff;border-radius:24px;padding:14px;width:200px;box-shadow:0 10px 0 #e6d2b8;color:#3b2f2a">
+    <img src="${LOGO}" width="120" style="display:block;margin:0 auto 10px">${MENU.map((m, i) => `<div style="padding:11px 16px;border-radius:14px;font-weight:700;margin-top:4px;${i ? '' : 'background:#5170ff;color:#fff'}">${m}</div>`).join('')}</div>
+    <div class="abs" style="right:24px;top:24px;display:flex;gap:12px">${[['2','te necesitan','#fd5943'],['3','trabajando','#5170ff'],['17','libres','#2fae8f']].map(([n,t,c]) => `<div style="background:#fff;border-radius:18px;padding:10px 20px;box-shadow:0 6px 0 #e6d2b8;color:#3b2f2a"><b style="font-size:28px;color:${c}">${n}</b> <span style="font-weight:700">${t}</span></div>`).join('')}</div>
+    <div class="abs" style="left:24px;bottom:20px;background:#3b2f2a;color:#fff;border-radius:16px;padding:10px 18px;font-weight:800;font-size:22px">A · Estudio en 3D</div>`
+  $('a', s)
+})()
+
+/* ---------- B · Videojuego pixel ---------- */
+;(() => {
+  const d = document.getElementById('b'), c = document.createElement('canvas'); c.width = 400; c.height = 250
+  const g = c.getContext('2d'), R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h) }
+  R(0, 0, 400, 250, '#1b1d33')
+  const sala = (x, y, w, h, a, b) => { R(x - 2, y - 26, w + 4, h + 28, '#0d0e1c'); R(x, y - 24, w, 24, '#4a4e7d'); R(x, y - 6, w, 6, '#383b63'); for (let i = 0; i < w; i += 12) for (let j = 0; j < h; j += 12) R(x + i, y + j, Math.min(12, w - i), Math.min(12, h - j), ((i + j) / 12) % 2 ? a : b) }
+  sala(70, 56, 200, 100, '#c98d5a', '#c08451'); sala(278, 56, 112, 100, '#5fa88a', '#589f82'); sala(70, 188, 320, 56, '#7b6bb0', '#7364a8')
+  for (const x of [86, 140, 200, 296, 344]) { R(x, 36, 22, 14, '#0d0e1c'); R(x + 1, 37, 20, 12, '#9fe3ff'); R(x + 11, 37, 1, 12, '#fff'); R(x + 1, 43, 20, 1, '#fff') }
+  // sprite: k contorno, h pelo, s piel, e ojo, t ropa, p pantalón
+  const BASE = ['....kkkkkk....','..kkhhhhhhkk..','.khhhhhhhhhhk.','.khhhhhhhhhhk.','.khhsssssshhk.','.khssssssssik.','.kssessssessk.','.kssessssessk.','..ksssssssik..','...kkssssikk..','..kttkkkkttk..','.kttttttttttk.','.kstttttttts k','.kkttttttttkk.','...kppkkppk...','...kkk..kkk...']
+  const PELOS = { largo: ['.khsk', 'largo'], media: 1 }
+  const sprite = ([n, piel, pelo, ropa, peinado], x, y) => {
+    R(x + 1, y + 15, 12, 2, 'rgba(0,0,0,.25)')
+    const col = { k: '#14111f', h: pelo, s: piel, i: piel, e: '#14111f', t: ropa, p: '#2d2b4a' }
+    BASE.forEach((f, j) => [...f].forEach((ch, i) => col[ch] && R(x + i, y + j, 1, 1, col[ch])))
+    if (peinado === 'largo' || peinado === 'media') { const l = peinado === 'largo' ? 8 : 6; R(x + 1, y + 4, 2, l, pelo); R(x + 11, y + 4, 2, l, pelo); R(x, y + 5, 1, l - 1, '#14111f'); R(x + 13, y + 5, 1, l - 1, '#14111f') }
+    if (peinado === 'mono') { R(x + 5, y - 3, 4, 3, pelo); R(x + 4, y - 2, 1, 2, '#14111f'); R(x + 9, y - 2, 1, 2, '#14111f'); R(x + 5, y - 4, 4, 1, '#14111f') }
+    if (peinado === 'rizos') for (const [a, b] of [[1, 1], [3, -1], [6, -2], [9, -1], [11, 1], [0, 3], [12, 3]]) R(x + a, y + b, 3, 3, pelo)
+    if (peinado === 'gorra') { R(x + 2, y, 10, 4, '#e0483a'); R(x + 9, y + 3, 7, 2, '#e0483a') }
+  }
+  const mesa = (x, y, on) => { R(x - 1, y - 1, 36, 18, '#14111f'); R(x, y, 34, 6, '#e6b374'); R(x, y + 6, 34, 10, '#a76c3f'); R(x + 3, y + 9, 10, 1, '#7a4c2b'); R(x + 22, y - 10, 12, 10, '#14111f'); R(x + 23, y - 9, 10, 7, on ? '#7dfcc6' : '#3a3d5c') }
+  const POS = [[90, 76], [150, 76], [214, 132], [96, 122], [296, 76], [340, 124], [200, 196], [280, 200]]
+  sprite(P[0], 85, 65); mesa(80, 78, true); sprite(P[1], 145, 65); mesa(140, 78, true); sprite(P[3], 211, 65); mesa(206, 78, false)
+  sprite(P[4], 291, 65); mesa(286, 78, true); sprite(P[5], 350, 118); sprite(P[2], 150, 196); sprite(P[7], 186, 196); sprite(P[6], 340, 196); mesa(328, 210, false)
+  R(218, 204, 62, 20, '#14111f'); R(219, 205, 60, 6, '#e6b374'); R(219, 211, 60, 12, '#a76c3f')
+  for (const [x, y] of [[74, 140], [256, 140], [374, 62], [76, 222]]) { R(x + 2, y + 10, 8, 8, '#14111f'); R(x + 3, y + 11, 6, 6, '#c9603f'); R(x, y, 12, 11, '#14111f'); R(x + 1, y + 1, 10, 9, '#3fbf6b'); R(x + 3, y + 3, 3, 3, '#8af0a6') }
+  R(296, 128, 34, 18, '#14111f'); R(297, 129, 32, 16, '#e05a78'); R(297, 129, 32, 5, '#f58aa0')
+  const bocadillo = (x, y) => { R(x, y, 13, 13, '#14111f'); R(x + 1, y + 1, 11, 11, '#ffd23f'); R(x + 6, y + 3, 2, 5, '#14111f'); R(x + 6, y + 9, 2, 2, '#14111f') }
+  bocadillo(150, 178); bocadillo(186, 178)
+  c.style.cssText = 'position:absolute;left:0;top:0;width:1440px;height:900px;image-rendering:pixelated'
+  d.appendChild(c)
+  const K = 3.6, rot = (t, x, y, extra = '') => `<div class="abs" style="left:${x*K}px;top:${y*K}px;transform:translateX(-50%);background:#14111f;color:#fff;font:700 14px monospace;padding:2px 7px;white-space:nowrap;${extra}">${t}</div>`
+  let h = rot('MARKETING', 170, 30, 'background:#ffd23f;color:#14111f') + rot('COMERCIAL', 326, 30, 'background:#7dfcc6;color:#14111f') + rot('TU MESA', 250, 225, 'background:#ffd23f;color:#14111f')
+  ;['Redactora','Imagen','Revisora'].forEach((n, i) => h += rot(n, [97, 157, 223][i], 96)); h += rot('Buscador', 303, 96) + rot('Propuestas', 357, 136) + rot('Ideas', 150, 215) + rot('Jefe comercial', 196, 223) + rot('Directora', 346, 228)
+  h += `<div class="abs" style="left:16px;top:16px;width:212px;background:#2a2d52;border:5px solid #fff;outline:5px solid #14111f;padding:12px;color:#fff;font:700 16px monospace"><img src="${LOGO_B}" width="110" style="display:block;margin:0 auto 10px">${MENU.map((m, i) => `<div style="padding:9px 8px;${i ? '' : 'background:#ffd23f;color:#14111f'}">${i ? '&nbsp;&nbsp;' : '▶ '}${m.toUpperCase()}</div>`).join('')}</div>`
+  h += `<div class="abs" style="left:260px;top:18px;right:18px;display:flex;justify-content:space-between;color:#fff;font:700 18px monospace"><span>DÍA 16 · 2 TE ESPERAN · 3 TRABAJANDO</span><span>DECISIONES DE HOY <span style="display:inline-block;width:200px;height:18px;border:4px solid #fff;vertical-align:-3px;margin-left:8px"><i style="display:block;width:30%;height:100%;background:#7dfcc6"></i></span></span></div>
+    <div class="abs" style="left:16px;bottom:20px;background:#ffd23f;color:#14111f;padding:8px 14px;font:800 20px monospace;border:4px solid #14111f">B · Videojuego</div>`
+  d.insertAdjacentHTML('beforeend', h)
+})()
+
+/* ---------- C · Criaturas de la marca ---------- */
+;(() => {
+  const bicho = (x, y, n, color, st, forma, extra = '') => {
+    const id = 'g' + n.replace(/\W/g, '')
+    const cuerpo = forma === 0 ? 'M0-92C36-92 50-58 50-30S34 0 0 0-50-4-50-30-36-92 0-92Z' : forma === 1 ? 'M-42-60C-42-92 42-92 42-60V-22C42 6-42 6-42-22Z' : 'M-4-88C30-96 56-66 48-34S24 2-10 0-54-20-48-48-34-80-4-88Z'
+    const ojos = st === 'off' ? `<path d="M-22-46q8 6 16 0M6-46q8 6 16 0" fill="none" stroke="#171526" stroke-width="3.5" stroke-linecap="round"/>` : `<g><ellipse cx="-14" cy="-48" rx="11" ry="13" fill="#fff"/><ellipse cx="14" cy="-48" rx="11" ry="13" fill="#fff"/><circle cx="-12" cy="-46" r="6" fill="#171526"/><circle cx="16" cy="-46" r="6" fill="#171526"/><circle cx="-10" cy="-49" r="2.2" fill="#fff"/><circle cx="18" cy="-49" r="2.2" fill="#fff"/></g>`
+    return `<g transform="translate(${x} ${y})"><defs><radialGradient id="${id}" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset=".35" stop-color="${color}"/><stop offset="1" stop-color="${color}"/></radialGradient></defs>
+    <ellipse cy="6" rx="46" ry="10" fill="#171526" opacity=".12"/><path d="${cuerpo}" fill="url(#${id})"/>
+    <path d="${cuerpo}" fill="#000" opacity=".10" clip-path="inset(62% 0 0 0)"/>${ojos}
+    ${st === 'need' ? '<ellipse cy="-24" rx="7" ry="8" fill="#171526"/>' : '<path d="M-9-27q9 9 18 0" fill="none" stroke="#171526" stroke-width="3.5" stroke-linecap="round"/>'}${extra}
+    ${st === 'need' ? '<g transform="translate(40 -92)"><circle r="17" fill="#fd5943" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">!</text></g>' : ''}
+    <text y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#171526">${n}</text></g>`
+  }
+  const garabato = 'M-6-104c22-20 38 8 12 14s-34-22-8-22 30 26 6 24-20-26-2-28'
+  const EXTRA = {
+    boli: '<g transform="translate(38 -34) rotate(35)"><rect x="-5" y="-26" width="10" height="38" rx="3" fill="#171526"/><path d="M-5 12h10l-5 10z" fill="#ffc53d"/></g>',
+    gafas: '<g fill="none" stroke="#171526" stroke-width="3.5"><circle cx="-14" cy="-48" r="15"/><circle cx="14" cy="-48" r="15"/></g>',
+    idea: `<path d="${garabato}" fill="none" stroke="#fd5943" stroke-width="3.5" stroke-linecap="round"/>`,
+    lupa: '<g transform="translate(40 -22)" stroke="#171526" stroke-width="6" fill="none"><circle r="13" fill="#dff1ff"/><path d="M9 9l13 13"/></g>',
+    boina: '<path d="M-30-82q30-30 62-4q-30 8-62 4zM4-99v-8" fill="#171526" stroke="#171526" stroke-width="4" stroke-linecap="round"/>',
+    corona: '<path d="M-22-86l-4-26 14 12 12-18 12 18 14-12-4 26z" fill="#ffc53d"/>',
+    corbata: '<path d="M-6-14h12l-3 6 5 16-8 8-8-8 5-16z" fill="#171526"/>',
+    sobre: '<g transform="translate(36 -20) rotate(-10)"><rect x="-16" y="-11" width="32" height="22" rx="4" fill="#fff" stroke="#171526" stroke-width="3"/><path d="M-15-9l15 11 15-11" fill="none" stroke="#171526" stroke-width="3"/></g>',
+  }
+  const isla = (x, y, w, h, color, t, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="44" fill="${color}"/><text x="${x+30}" y="${y+46}" font-size="28" font-weight="800" letter-spacing="-.8" fill="#171526">${t}</text><text x="${x+30}" y="${y+70}" font-size="15" fill="#4c4964">${sub}</text>`
+  let s = `<svg width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#fff"/>`
+  s += isla(32, 188, 800, 396, '#e8edff', 'Marketing', '2 trabajando ahora') + isla(852, 188, 556, 396, '#fff0d9', 'Comercial', '1 trabajando ahora') + isla(32, 604, 1376, 268, '#ffe6e1', 'Te están esperando', 'Pulsa a quien quieras atender')
+  s += bicho(150, 420, 'Redactora', '#5170ff', 'work', 0, EXTRA.boli) + bicho(310, 390, 'Imagen', '#8b6cf6', 'work', 2, EXTRA.boina) + bicho(470, 430, 'Revisora', '#22b59a', 'idle', 1, EXTRA.gafas) + bicho(630, 395, 'Instagram', '#f0619b', 'idle', 2) + bicho(750, 490, 'Vídeo', '#9a97ab', 'off', 0)
+  s += bicho(960, 410, 'Buscador', '#ffb020', 'work', 1, EXTRA.lupa) + bicho(1120, 450, 'Propuestas', '#ff8a4c', 'idle', 0, EXTRA.sobre) + bicho(1290, 400, 'Verificador', '#3aa0d8', 'idle', 2, EXTRA.gafas)
+  s += bicho(480, 800, 'Ideas', '#ffb020', 'need', 0, EXTRA.idea) + bicho(660, 800, 'Jefe comercial', '#e8804a', 'need', 1, EXTRA.corbata) + bicho(840, 800, 'Comprobador web', '#22b59a', 'need', 2, EXTRA.lupa)
+  s += bicho(1250, 800, 'Directora', '#4b47a8', 'idle', 0, EXTRA.corona) + '</svg>'
+  s += `<img class="abs" src="${LOGO}" style="left:32px;top:20px;width:112px">
+    <div class="abs" style="left:176px;top:28px;display:flex;gap:4px;background:#f2f2f6;border-radius:99px;padding:6px">${MENU.map((m, i) => `<span style="padding:10px 17px;border-radius:99px;font-weight:700;color:#171526;${i ? '' : 'background:#171526;color:#fff'}">${m}</span>`).join('')}</div>
+    <div class="abs" style="right:32px;top:30px;background:#fd5943;color:#fff;border-radius:99px;padding:14px 26px;font-weight:800">Detener todo</div>
+    <div class="abs" style="left:36px;top:112px;font-size:44px;font-weight:800;letter-spacing:-1.6px;color:#171526">Tres compañeros te esperan.</div>
+    <div class="abs" style="right:32px;top:120px;background:#171526;color:#fff;border-radius:99px;padding:14px 26px;font-weight:800">C · Criaturas</div>`
+  $('c', s)
+})()
+</script></body></html>
